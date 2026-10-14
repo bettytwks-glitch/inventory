@@ -69,6 +69,7 @@
             <th style="width: 10%;">使用狀態</th>
             <th style="width: 7%; text-align: center;">盤點</th>
             <th style="width: 10%;">盤點記錄</th>
+            <th style="width: 90px; text-align: center;">盤點操作</th>
           </tr>
         </thead>
         <tbody>
@@ -165,9 +166,13 @@
                 </select>
               </td>
               <td style="text-align:center;">
-                <span class="inv-badge" [class.inv-done]="row.inventoried">
-                  {{ row.inventoried ? '已盤點' : '未盤點' }}
-                </span>
+                <button
+                  [class]="row.inventoried ? 'inv-badge inv-done' : 'inv-badge'"
+                  style="cursor:pointer; border:none; background:none; padding:0;"
+                  [disabled]="row.toggling"
+                  (click)="toggle(row)">
+                  {{ row.toggling ? '...' : (row.inventoried ? '已盤點' : '未盤點') }}
+                </button>
               </td>
               <td style="padding-left: 12px;">
                 <ng-container *ngIf="row.inventoried && row.inventoriedAt">
@@ -177,11 +182,20 @@
                   </div>
                 </ng-container>
               </td>
+              <td style="text-align:center;">
+                <button
+                  [class]="row.inventoried ? 'btn btn-outline' : 'btn btn-primary'"
+                  style="padding: 3px 10px; font-size: 12px; white-space: nowrap;"
+                  [disabled]="row.toggling"
+                  (click)="toggle(row)">
+                  {{ row.toggling ? '...' : (row.inventoried ? '取消盤點' : '盤點') }}
+                </button>
+              </td>
             </tr>
 
             <!-- 展開細項 (可編輯) -->
             <tr *ngIf="row.expanded" class="detail-row">
-              <td colspan="11">
+              <td colspan="12">
                 <div class="detail-panel">
 
                   <div class="detail-grid">
@@ -269,7 +283,7 @@
           </ng-container>
 
           <tr *ngIf="filteredRows.length === 0">
-            <td colspan="11" style="text-align: center; color: #999;">
+            <td colspan="12" style="text-align: center; color: #999;">
               {{ rows.length === 0 ? '尚無資產資料' : '無符合條件的資料' }}
             </td>
           </tr>

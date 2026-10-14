@@ -39,6 +39,7 @@ interface AssetRow extends Asset {
   detailEdit: DetailEdit;
   detailSaving: boolean;
   detailSaved: boolean;
+  toggling: boolean;
 }
 
 function toDateStr(val: string | undefined | null): string {
@@ -227,7 +228,8 @@ export class AssetListComponent implements OnInit {
           expanded:            false,
           detailEdit:          buildDetailEdit(a),
           detailSaving:        false,
-          detailSaved:         false
+          detailSaved:         false,
+          toggling:            false
         }));
         this.isLoading = false;
       },
@@ -328,6 +330,20 @@ export class AssetListComponent implements OnInit {
 
   getStatusLabel(status: string): string {
     return this.statusOptions.find(s => s.value === status)?.label ?? status;
+  }
+
+  toggle(row: AssetRow): void {
+    row.toggling = true;
+    const next = !row.inventoried;
+    this.assetService.toggleInventory(row.assetId, next).subscribe({
+      next: res => {
+        row.inventoried   = res.inventoried;
+        row.inventoriedAt = res.inventoriedAt;
+        row.inventoriedBy = res.inventoriedBy;
+        row.toggling = false;
+      },
+      error: () => { row.toggling = false; }
+    });
   }
 
   copy(row: AssetRow): void {

@@ -25,7 +25,8 @@ public class EmployeesController : ControllerBase
         var query = _db.Employees.AsQueryable();
         if (!all) query = query.Where(e => e.IsActive);
         var result = await query
-            .OrderBy(e => e.Department)
+            .OrderBy(e => e.Department.StartsWith("V") ? 1 : 0)
+            .ThenBy(e => e.Department)
             .ThenBy(e => e.Name)
             .Select(e => new { e.EmployeeId, e.AdAccount, e.Name, e.Department, e.IsActive, e.Role })
             .ToListAsync();

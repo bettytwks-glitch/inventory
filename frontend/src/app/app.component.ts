@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
-  title = '庫存管理系統';
+  title = '資產管理系統';
   currentUser$: Observable<CurrentUser | null>;
 
   constructor(public authService: AuthService) {

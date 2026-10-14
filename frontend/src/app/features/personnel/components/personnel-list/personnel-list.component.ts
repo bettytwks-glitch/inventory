@@ -55,7 +55,16 @@ export class PersonnelListComponent implements OnInit {
     this.loading = true;
     this.http.get<EmployeeRow[]>(`${this.url}?all=true`).subscribe({
       next: data => {
-        this.employees = data.sort((a, b) => (a.role === 'admin' ? 0 : 1) - (b.role === 'admin' ? 0 : 1));
+        this.employees = data.sort((a, b) => {
+          const aV = a.department.startsWith('V') ? 1 : 0;
+          const bV = b.department.startsWith('V') ? 1 : 0;
+          if (aV !== bV) return aV - bV;
+          const aAdmin = a.role === 'admin' ? 0 : 1;
+          const bAdmin = b.role === 'admin' ? 0 : 1;
+          if (aAdmin !== bAdmin) return aAdmin - bAdmin;
+          if (a.department !== b.department) return a.department.localeCompare(b.department, 'zh-TW');
+          return a.name.localeCompare(b.name, 'zh-TW');
+        });
         this.loading = false;
       },
       error: () => { this.loading = false; }

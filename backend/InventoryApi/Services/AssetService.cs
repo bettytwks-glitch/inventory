@@ -17,7 +17,8 @@ public class AssetService : IAssetService
             .Include(a => a.Category)
             .Include(a => a.Custodian)
             .Include(a => a.Manager)
-            .OrderBy(a => a.AssetId)
+            .OrderBy(a => a.AssetName)
+            .ThenBy(a => a.AssetNo)
             .ToListAsync();
 
     public async Task<IEnumerable<Asset>> GetByEmployeeAsync(string employeeId) =>

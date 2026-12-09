@@ -32,10 +32,13 @@ public class EmailService : IEmailService
 
         var msg = new MailMessage
         {
-            From = new MailAddress(s["FromEmail"]!, s["FromName"] ?? "eAssets"),
+            From = new MailAddress(s["FromEmail"]!, "eAssets 資產管理系統"),
             Subject = "eAssets — 密碼重設申請",
             Body = body,
-            IsBodyHtml = true
+            IsBodyHtml = true,
+            SubjectEncoding = System.Text.Encoding.UTF8,
+            HeadersEncoding = System.Text.Encoding.UTF8,
+            BodyEncoding = System.Text.Encoding.UTF8
         };
         msg.To.Add(toEmail);
 

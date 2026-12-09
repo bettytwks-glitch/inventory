@@ -208,7 +208,7 @@ export class AssetListComponent implements OnInit {
   ngOnInit(): void {
     this.isLoading = true;
     this.assetService.getEmployees().subscribe(e => {
-      this.employees = e.filter(emp => !emp.department.startsWith('V'));
+      this.employees = e;
     });
     this.assetService.getAll().subscribe({
       next: assets => {

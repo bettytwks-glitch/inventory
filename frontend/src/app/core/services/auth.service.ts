@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, CurrentUser, LoginRequest, RegisterRequest } from '../../shared/models/employee.model';
 
+const TIMEOUT_MS = 30 * 60 * 1000;
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly url = `${environment.apiUrl}/auth`;
@@ -14,7 +16,13 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<CurrentUser | null>(this.loadUser());
   currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor(private http: HttpClient, private router: Router) {}
+  private timeoutId: ReturnType<typeof setTimeout> | null = null;
+  private readonly activityEvents = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
+  private boundReset = () => this.resetTimer();
+
+  constructor(private http: HttpClient, private router: Router) {
+    if (this.isLoggedIn) this.startTimer();
+  }
 
   get currentUser(): CurrentUser | null { return this.currentUserSubject.value; }
   get isLoggedIn(): boolean { return !!this.getToken(); }
@@ -48,10 +56,26 @@ export class AuthService {
   }
 
   logout(): void {
+    this.stopTimer();
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
     this.currentUserSubject.next(null);
     this.router.navigate(['/auth/login']);
+  }
+
+  private startTimer(): void {
+    this.activityEvents.forEach(e => window.addEventListener(e, this.boundReset, { passive: true }));
+    this.resetTimer();
+  }
+
+  private resetTimer(): void {
+    if (this.timeoutId) clearTimeout(this.timeoutId);
+    this.timeoutId = setTimeout(() => this.logout(), TIMEOUT_MS);
+  }
+
+  private stopTimer(): void {
+    if (this.timeoutId) { clearTimeout(this.timeoutId); this.timeoutId = null; }
+    this.activityEvents.forEach(e => window.removeEventListener(e, this.boundReset));
   }
 
   getToken(): string | null { return localStorage.getItem(this.TOKEN_KEY); }
@@ -76,6 +100,7 @@ export class AuthService {
     localStorage.setItem(this.TOKEN_KEY, res.token);
     localStorage.setItem(this.USER_KEY, JSON.stringify(user));
     this.currentUserSubject.next(user);
+    this.startTimer();
   }
 
   private loadUser(): CurrentUser | null {

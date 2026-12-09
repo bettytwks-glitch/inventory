@@ -74,7 +74,24 @@ WHEN NOT MATCHED BY TARGET AND source.is_active = 1 THEN
         GETUTCDATE()
     );
 ',
-    @on_success_action = 1,
+    @on_success_action = 3,   -- go to next step
+    @on_fail_action    = 2;
+
+-- ── 2b. 加入第二步驟：用 hr_contacts 覆寫 email ──────────────
+EXEC sp_add_jobstep
+    @job_id        = @jobId,
+    @step_name     = N'套用 hr_contacts 信箱覆寫',
+    @subsystem     = N'TSQL',
+    @database_name = N'Inventory',
+    @command       = N'
+-- eHR sync 後，以 hr_contacts 表的 email 為準再覆寫一次
+UPDATE e
+SET e.email = h.email
+FROM dbo.employees e
+JOIN dbo.hr_contacts h ON h.employee_id = e.employee_id
+WHERE h.email IS NOT NULL;
+',
+    @on_success_action = 1,   -- quit with success
     @on_fail_action    = 2;
 
 -- ── 3. 建立每日排程（每天 07:00）─────────────────────────────
